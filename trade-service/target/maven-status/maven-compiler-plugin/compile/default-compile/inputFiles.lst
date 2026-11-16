@@ -1,0 +1,17 @@
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\mapper\OrderLogisticsMapper.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\impl\OrderLogisticsServiceImpl.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\config\MvcConfig.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\domain\vo\OrderVO.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\IOrderService.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\domain\po\Order.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\impl\OrderServiceImpl.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\domain\dto\OrderFormDTO.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\mapper\OrderMapper.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\controller\OrderController.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\mapper\OrderDetailMapper.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\impl\OrderDetailServiceImpl.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\IOrderDetailService.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\service\IOrderLogisticsService.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\TradeApplication.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\domain\po\OrderLogistics.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\trade-service\src\main\java\com\hmall\trade\domain\po\OrderDetail.java

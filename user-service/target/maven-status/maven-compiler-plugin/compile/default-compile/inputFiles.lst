@@ -1,0 +1,17 @@
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\domain\dto\AddressDTO.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\controller\AddressController.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\controller\UserController.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\service\impl\UserServiceImpl.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\domain\po\User.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\enums\UserStatus.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\UserApplication.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\config\MvcConfig.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\domain\dto\LoginFormDTO.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\mapper\UserMapper.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\domain\po\Address.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\config\SecurityConfig.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\mapper\AddressMapper.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\domain\vo\UserLoginVO.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\service\IAddressService.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\service\impl\AddressServiceImpl.java
+D:\BaiduNetdiskDownload\studyMaterials\hmall\user-service\src\main\java\com\hmall\user\service\IUserService.java

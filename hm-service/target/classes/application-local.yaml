@@ -1,0 +1,11 @@
+server:
+  port: 8089
+hm:
+  db:
+    host: 127.0.0.1
+    pw: 136888
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
