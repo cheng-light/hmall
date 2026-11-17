@@ -3,6 +3,9 @@ server:
 spring:
   application:
     name: user-service
+  config:
+    import:
+      - optional:nacos:hmall-shared.yaml
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/hm-user?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -10,22 +13,11 @@ spring:
     password: 136888
   cloud:
     nacos:
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
       discovery:
         server-addr: 127.0.0.1:8848
-mybatis-plus:
-  configuration:
-    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
-  global-config:
-    db-config:
-      update-strategy: not_null
-      id-type: auto
-logging:
-  level:
-    com.hmall: debug
-  pattern:
-    dateformat: HH:mm:ss:SSS
-  file:
-    path: "logs/${spring.application.name}"
 knife4j:
   enable: true
   openapi:
@@ -38,9 +30,3 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.hmall.user.controller
-hm:
-  jwt:
-    location: classpath:hmall.jks
-    alias: hmall
-    password: hmall123
-    tokenTTL: 30m

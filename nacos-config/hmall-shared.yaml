@@ -1,0 +1,23 @@
+# Nacos 共享配置：dataId = hmall-shared.yaml，group = DEFAULT_GROUP
+# 修改后 Nacos 会推送到客户端：@ConfigurationProperties 会自动重新绑定，
+# 日志级别等非绑定项需重启服务才完全生效
+mybatis-plus:
+  configuration:
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+  global-config:
+    db-config:
+      update-strategy: not_null
+      id-type: auto
+logging:
+  level:
+    com.hmall: debug
+  pattern:
+    dateformat: HH:mm:ss:SSS
+  file:
+    path: "logs/${spring.application.name}"
+hm:
+  jwt:
+    location: classpath:hmall.jks
+    alias: hmall
+    password: hmall123
+    tokenTTL: 30m

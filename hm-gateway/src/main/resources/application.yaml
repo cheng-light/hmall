@@ -3,8 +3,14 @@ server:
 spring:
   application:
     name: hm-gateway
+  config:
+    import:
+      - optional:nacos:hmall-shared.yaml
   cloud:
     nacos:
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
       discovery:
         server-addr: 127.0.0.1:8848
     gateway:
@@ -34,19 +40,9 @@ spring:
           uri: ${hm.fallback.url:http://localhost:8089}
           predicates:
             - Path=/**
-logging:
-  level:
-    com.hmall: debug
-  pattern:
-    dateformat: HH:mm:ss:SSS
 hm:
   fallback:
     url: http://localhost:8089
-  jwt:
-    location: classpath:hmall.jks
-    alias: hmall
-    password: hmall123
-    tokenTTL: 30m
   auth:
     excludePaths:
       - /users/login
