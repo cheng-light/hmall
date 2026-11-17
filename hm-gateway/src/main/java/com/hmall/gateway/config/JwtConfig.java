@@ -13,6 +13,11 @@ import java.security.KeyPair;
 @EnableConfigurationProperties({JwtProperties.class, AuthProperties.class})
 public class JwtConfig {
 
+    /**
+     * 生成密钥对
+     * @param properties JWT 配置属性
+     * @return KeyPair
+     */
     @Bean
     public KeyPair keyPair(JwtProperties properties) {
         KeyStoreKeyFactory keyStoreKeyFactory =

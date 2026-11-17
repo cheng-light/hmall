@@ -30,6 +30,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
 
     private final ItemClient itemClient;
 
+    /**
+     * 添加商品到购物车
+     * @param cartFormDTO 购物车表单DTO
+     */
     @Override
     public void addItem2Cart(CartFormDTO cartFormDTO) {
         Long userId = UserContext.getUser();
@@ -42,7 +46,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         cart.setUserId(userId);
         save(cart);
     }
-
+    /**
+     * 查询用户购物车
+     * @return 购物车VO列表
+     */
     @Override
     public List<CartVO> queryMyCarts() {
         List<Cart> carts = lambdaQuery().eq(Cart::getUserId, UserContext.getUser()).list();
@@ -54,6 +61,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         return vos;
     }
 
+    /**
+     * 处理购物车商品信息
+     * @param vos 购物车VO列表
+     */
     private void handleCartItems(List<CartVO> vos) {
         Set<Long> itemIds = vos.stream().map(CartVO::getItemId).collect(Collectors.toSet());
         // 远程查询商品
@@ -73,6 +84,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         }
     }
 
+    /**
+     * 删除购物车商品
+     * @param itemIds 商品ID列表
+     */
     @Override
     public void removeByItemIds(Collection<Long> itemIds) {
         QueryWrapper<Cart> queryWrapper = new QueryWrapper<Cart>();
@@ -82,6 +97,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         remove(queryWrapper);
     }
 
+    /**
+     * 检查购物车是否已满
+     * @param userId 用户ID
+     */
     private void checkCartsFull(Long userId) {
         int count = lambdaQuery().eq(Cart::getUserId, userId).count();
         if (count >= 10) {
@@ -89,6 +108,12 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         }
     }
 
+    /**
+     * 检查购物车商品是否存在
+     * @param itemId 商品ID
+     * @param userId 用户ID
+     * @return 是否存在
+     */
     private boolean checkItemExists(Long itemId, Long userId) {
         int count = lambdaQuery()
                 .eq(Cart::getUserId, userId)

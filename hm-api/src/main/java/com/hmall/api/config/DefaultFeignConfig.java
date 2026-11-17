@@ -9,6 +9,10 @@ import org.springframework.context.annotation.Bean;
  */
 public class DefaultFeignConfig {
 
+    /**
+     * 透传当前登录用户
+     * @return RequestInterceptor
+     */
     @Bean
     public RequestInterceptor userInfoRequestInterceptor() {
         return template -> {

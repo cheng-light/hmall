@@ -28,6 +28,12 @@ public class AuthFilter implements GlobalFilter, Ordered {
     private final JwtTool jwtTool;
     private final AntPathMatcher antPathMatcher = new AntPathMatcher();
 
+    /**
+     * 认证过滤器
+     * @param exchange 交换对象
+     * @param chain 管道链
+     * @return Mono<Void>
+     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
@@ -47,6 +53,11 @@ public class AuthFilter implements GlobalFilter, Ordered {
         }
     }
 
+    /**
+     * 判断路径是否在排除列表中
+     * @param path 路径
+     * @return boolean
+     */
     private boolean isExcluded(String path) {
         List<String> excludePaths = authProperties.getExcludePaths();
         if (excludePaths == null) {
@@ -55,6 +66,12 @@ public class AuthFilter implements GlobalFilter, Ordered {
         return excludePaths.stream().anyMatch(pattern -> antPathMatcher.match(pattern, path));
     }
 
+    /**
+     * 处理未授权异常
+     * @param exchange 交换对象
+     * @param msg 异常信息
+     * @return Mono<Void>
+     */
     private Mono<Void> unauthorized(ServerWebExchange exchange, String msg) {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
