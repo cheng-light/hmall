@@ -13,6 +13,7 @@ import com.hmall.trade.domain.po.OrderDetail;
 import com.hmall.trade.mapper.OrderMapper;
 import com.hmall.trade.service.IOrderDetailService;
 import com.hmall.trade.service.IOrderService;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private final IOrderDetailService detailService;
 
     @Override
+    @GlobalTransactional
     @Transactional
     public Long createOrder(OrderFormDTO orderFormDTO) {
         // 1.订单数据
@@ -62,15 +64,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderDetail> details = buildDetails(order.getId(), items, itemNumMap);
         detailService.saveBatch(details);
 
-        // 4.远程扣减库存（失败抛异常，本地事务回滚订单）
+        // 4.远程扣减库存（Seata 分支事务，失败则全局回滚）
         itemClient.deductStock(detailDTOS);
 
-        // 5.清理购物车（最终一致：失败不影响下单，记录日志即可）
-        try {
-            cartClient.deleteCartItemByIds(itemIds);
-        } catch (Exception e) {
-            log.warn("清理购物车失败，orderId={}, itemIds={}", order.getId(), itemIds, e);
-        }
+        // 5.远程清理购物车（Seata 分支事务，失败则全局回滚）
+        cartClient.deleteCartItemByIds(itemIds);
         return order.getId();
     }
 

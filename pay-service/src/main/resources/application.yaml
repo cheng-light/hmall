@@ -18,6 +18,14 @@ spring:
         file-extension: yaml
       discovery:
         server-addr: 127.0.0.1:8848
+    sentinel:
+      eager: true
+      transport:
+        dashboard: 127.0.0.1:8090
+        port: 8722
+feign:
+  sentinel:
+    enabled: true
 knife4j:
   enable: true
   openapi:

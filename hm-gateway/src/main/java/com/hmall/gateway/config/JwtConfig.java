@@ -24,7 +24,11 @@ public class JwtConfig {
                 new KeyStoreKeyFactory(properties.getLocation(), properties.getPassword().toCharArray());
         return keyStoreKeyFactory.getKeyPair(properties.getAlias(), properties.getPassword().toCharArray());
     }
-
+    /**
+     * JWT 工具类
+     * @param keyPair 密钥对
+     * @return JwtTool
+     */
     @Bean
     public JwtTool jwtTool(KeyPair keyPair) {
         return new JwtTool(keyPair);

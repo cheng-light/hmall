@@ -51,6 +51,15 @@ public class CommonExceptionAdvice {
 
     @ExceptionHandler(NestedServletException.class)
     public Object handleNestedServletException(NestedServletException e) {
+        // Sentinel 会把 Feign fallback 里抛出的业务异常包装成 AssertionError，这里透传原始业务异常
+        Throwable cause = e.getCause();
+        while (cause != null) {
+            if (cause instanceof CommonException) {
+                log.error("自定义异常（嵌套） -> {} , 异常原因：{}", cause.getClass().getName(), cause.getMessage());
+                return processResponse((CommonException) cause);
+            }
+            cause = cause.getCause();
+        }
         log.error("参数异常 -> NestedServletException，{}", e.getMessage());
         log.debug("", e);
         return processResponse(new BadRequestException("请求参数处理异常"));
