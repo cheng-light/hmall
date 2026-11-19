@@ -11,6 +11,28 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 136888
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    virtual-host: /hmall
+    username: hmall
+    password: 123
+    connection-timeout: 5s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 1s
+          multiplier: 1
+          max-attempts: 3
+          stateless: true
   cloud:
     nacos:
       config:
@@ -42,6 +64,12 @@ seata:
       cluster: default
       username: nacos
       password: nacos
+hm:
+  order:
+    timeout-delays: 10,20,30,45,60,90,120,300,600,900,1200,1500,1800
+    status-check:
+      initial-delay-ms: 60000
+      interval-ms: 30000
 knife4j:
   enable: true
   openapi:

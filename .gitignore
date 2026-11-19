@@ -4,3 +4,4 @@ target/
 logs/
 seata-server/
 sentinel/
+rabbitmq/plugins/

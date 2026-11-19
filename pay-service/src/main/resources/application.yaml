@@ -11,6 +11,17 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: 136888
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    virtual-host: /hmall
+    username: hmall
+    password: 123
+    connection-timeout: 5s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   cloud:
     nacos:
       config:

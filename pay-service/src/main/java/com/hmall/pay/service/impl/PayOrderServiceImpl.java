@@ -3,7 +3,6 @@ package com.hmall.pay.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hmall.api.client.TradeClient;
 import com.hmall.api.client.UserClient;
 import com.hmall.common.exception.BizIllegalException;
 import com.hmall.common.utils.BeanUtils;
@@ -13,11 +12,14 @@ import com.hmall.pay.domain.dto.PayOrderFormDTO;
 import com.hmall.pay.domain.po.PayOrder;
 import com.hmall.pay.enums.PayStatus;
 import com.hmall.pay.mapper.PayOrderMapper;
+import com.hmall.pay.mq.PaySuccessMessageSender;
 import com.hmall.pay.service.IPayOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 
@@ -28,7 +30,7 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
 
     private final UserClient userClient;
 
-    private final TradeClient tradeClient;
+    private final PaySuccessMessageSender paySuccessMessageSender;
 
     @Override
     public String applyPayOrder(PayApplyDTO applyDTO) {
@@ -50,12 +52,17 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
         if (!success) {
             throw new BizIllegalException("交易已支付或关闭！");
         }
-        // 3.远程修改订单状态（失败记录日志，等待补偿/重试）
-        try {
-            tradeClient.markOrderPaySuccess(po.getBizOrderNo());
-        } catch (Exception e) {
-            log.error("修改订单状态失败，payOrderId={}, bizOrderNo={}", po.getId(), po.getBizOrderNo(), e);
-            throw new BizIllegalException("支付成功但订单状态更新失败，请稍后重试");
+        // 3.事务提交后异步通知交易服务（发送失败不影响支付，由定时任务兜底）
+        Long bizOrderNo = po.getBizOrderNo();
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    paySuccessMessageSender.send(bizOrderNo);
+                }
+            });
+        } else {
+            paySuccessMessageSender.send(bizOrderNo);
         }
     }
 
@@ -101,6 +108,7 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
         return payOrder;
     }
 
+    @Override
     public PayOrder queryByBizOrderNo(Long bizOrderNo) {
         return lambdaQuery()
                 .eq(PayOrder::getBizOrderNo, bizOrderNo)
