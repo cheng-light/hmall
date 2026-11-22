@@ -8,13 +8,16 @@ import com.hmall.common.domain.PageQuery;
 import com.hmall.common.utils.BeanUtils;
 import com.hmall.item.domain.po.Item;
 import com.hmall.item.service.IItemService;
+import com.hmall.item.service.ISearchService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @Api(tags = "商品管理相关接口")
 @RestController
 @RequestMapping("/items")
@@ -22,6 +25,7 @@ import java.util.List;
 public class ItemController {
 
     private final IItemService itemService;
+    private final ISearchService searchService;
 
     @ApiOperation("分页查询商品")
     @GetMapping("/page")
@@ -45,7 +49,9 @@ public class ItemController {
     @ApiOperation("新增商品")
     @PostMapping
     public void saveItem(@RequestBody ItemDTO item) {
-        itemService.save(BeanUtils.copyBean(item, Item.class));
+        Item entity = BeanUtils.copyBean(item, Item.class);
+        itemService.save(entity);
+        syncItem(entity.getId());
     }
 
     @ApiOperation("更新商品状态")
@@ -55,6 +61,7 @@ public class ItemController {
         item.setId(id);
         item.setStatus(status);
         itemService.updateById(item);
+        syncItem(id);
     }
 
     @ApiOperation("更新商品")
@@ -62,12 +69,37 @@ public class ItemController {
     public void updateItem(@RequestBody ItemDTO item) {
         item.setStatus(null);
         itemService.updateById(BeanUtils.copyBean(item, Item.class));
+        syncItem(item.getId());
     }
 
     @ApiOperation("根据id删除商品")
     @DeleteMapping("{id}")
     public void deleteItemById(@PathVariable("id") Long id) {
         itemService.removeById(id);
+        try {
+            searchService.deleteItem(id);
+        } catch (Exception e) {
+            log.error("删除商品 ES 文档失败，id={}", id, e);
+        }
+    }
+
+    /**
+     * 尽力而为地同步商品到 ES：数据库操作已成功，ES 失败只记录日志，不影响商品管理
+     */
+    private void syncItem(Long id) {
+        if (id == null) {
+            return;
+        }
+        try {
+            Item item = itemService.getById(id);
+            if (item == null) {
+                searchService.deleteItem(id);
+            } else {
+                searchService.saveItem(item);
+            }
+        } catch (Exception e) {
+            log.error("同步商品到 ES 失败，id={}", id, e);
+        }
     }
 
     @ApiOperation("批量扣减库存")

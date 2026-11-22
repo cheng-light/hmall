@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index.max_result_window": 100000
+  },
+  "mappings": {
+    "properties": {
+      "id": {
+        "type": "long"
+      },
+      "name": {
+        "type": "text",
+        "analyzer": "ik_max_word",
+        "search_analyzer": "ik_smart"
+      },
+      "price": {
+        "type": "integer"
+      },
+      "stock": {
+        "type": "integer"
+      },
+      "image": {
+        "type": "keyword",
+        "index": false
+      },
+      "category": {
+        "type": "keyword"
+      },
+      "brand": {
+        "type": "keyword"
+      },
+      "spec": {
+        "type": "object",
+        "enabled": false
+      },
+      "sold": {
+        "type": "integer"
+      },
+      "commentCount": {
+        "type": "integer"
+      },
+      "isAD": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "integer"
+      },
+      "createTime": {
+        "type": "date",
+        "format": "epoch_millis"
+      },
+      "updateTime": {
+        "type": "date",
+        "format": "epoch_millis"
+      }
+    }
+  }
+}

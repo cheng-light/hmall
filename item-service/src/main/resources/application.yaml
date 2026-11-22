@@ -34,6 +34,10 @@ seata:
       cluster: default
       username: nacos
       password: nacos
+hm:
+  es:
+    host: http://127.0.0.1:9200
+    init-token:
 knife4j:
   enable: true
   openapi:
