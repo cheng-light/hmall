@@ -5,9 +5,10 @@ import com.hmall.api.client.PayClient;
 import com.hmall.api.dto.PayOrderDTO;
 import com.hmall.trade.domain.po.Order;
 import com.hmall.trade.service.IOrderService;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -27,10 +28,11 @@ public class OrderStatusCheckTask {
 
     /**
      * 兜底：MQ 通知失败时，主动查询支付状态，保证订单最终一致
+     * 由 XXL-Job 调度中心触发，cron 在调度中心的任务里配置
      */
-    @Scheduled(initialDelayString = "${hm.order.status-check.initial-delay-ms:60000}",
-            fixedDelayString = "${hm.order.status-check.interval-ms:30000}")
+    @XxlJob("checkUnpaidOrderHandler")
     public void checkUnpaidOrders() {
+        XxlJobHelper.log("开始检查未支付订单");
         LocalDateTime end = LocalDateTime.now().minusSeconds(60);
         LocalDateTime start = LocalDateTime.now().minusMinutes(30);
         for (int pageNo = 1; pageNo <= MAX_PAGES; pageNo++) {

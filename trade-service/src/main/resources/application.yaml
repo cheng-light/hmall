@@ -67,9 +67,18 @@ seata:
 hm:
   order:
     timeout-delays: 10,20,30,45,60,90,120,300,600,900,1200,1500,1800
-    status-check:
-      initial-delay-ms: 60000
-      interval-ms: 30000
+xxl:
+  job:
+    admin:
+      addresses: http://127.0.0.1:8088/xxl-job-admin
+    accessToken: default_token
+    executor:
+      appname: trade-service-executor
+      # 调度中心跑在 Docker 里，用 host.docker.internal 让它能回调宿主机上的执行器
+      ip: host.docker.internal
+      port: 9999
+      logpath: ./logs/xxl-job
+      logretentiondays: 30
 knife4j:
   enable: true
   openapi:
