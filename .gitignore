@@ -6,3 +6,7 @@ seata-server/
 sentinel/
 rabbitmq/plugins/
 elasticsearch/
+filebeat/
+kibana/
+jmeter/results/
+*.log
