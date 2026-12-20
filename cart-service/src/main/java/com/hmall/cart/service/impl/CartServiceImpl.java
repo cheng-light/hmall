@@ -13,7 +13,6 @@ import com.hmall.cart.service.ICartService;
 import com.hmall.common.exception.BizIllegalException;
 import com.hmall.common.utils.BeanUtils;
 import com.hmall.common.utils.CollUtils;
-import com.hmall.common.utils.UserContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,8 +34,7 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
      * @param cartFormDTO 购物车表单DTO
      */
     @Override
-    public void addItem2Cart(CartFormDTO cartFormDTO) {
-        Long userId = UserContext.getUser();
+    public void addItem2Cart(CartFormDTO cartFormDTO, Long userId) {
         if (checkItemExists(cartFormDTO.getItemId(), userId)) {
             baseMapper.updateNum(cartFormDTO.getItemId(), userId);
             return;
@@ -51,8 +49,8 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
      * @return 购物车VO列表
      */
     @Override
-    public List<CartVO> queryMyCarts() {
-        List<Cart> carts = lambdaQuery().eq(Cart::getUserId, UserContext.getUser()).list();
+    public List<CartVO> queryMyCarts(Long userId) {
+        List<Cart> carts = lambdaQuery().eq(Cart::getUserId, userId).list();
         if (CollUtils.isEmpty(carts)) {
             return CollUtils.emptyList();
         }
@@ -60,7 +58,6 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         handleCartItems(vos);
         return vos;
     }
-
     /**
      * 处理购物车商品信息
      * @param vos 购物车VO列表
@@ -89,10 +86,10 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
      * @param itemIds 商品ID列表
      */
     @Override
-    public void removeByItemIds(Collection<Long> itemIds) {
+    public void removeByItemIds(Collection<Long> itemIds, Long userId) {
         QueryWrapper<Cart> queryWrapper = new QueryWrapper<Cart>();
         queryWrapper.lambda()
-                .eq(Cart::getUserId, UserContext.getUser())
+                .eq(Cart::getUserId, userId)
                 .in(Cart::getItemId, itemIds);
         remove(queryWrapper);
     }

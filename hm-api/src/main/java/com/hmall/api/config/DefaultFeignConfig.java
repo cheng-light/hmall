@@ -1,24 +1,25 @@
 package com.hmall.api.config;
 
-import com.hmall.common.utils.UserContext;
 import feign.RequestInterceptor;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
- * Feign 调用时透传当前登录用户，保证下游服务能拿到 UserContext
+ * Feign 调用时透传当前请求的 Bearer token，保证下游资源服务器能完成认证
  */
 public class DefaultFeignConfig {
 
-    /**
-     * 透传当前登录用户
-     * @return RequestInterceptor
-     */
     @Bean
-    public RequestInterceptor userInfoRequestInterceptor() {
+    public RequestInterceptor authTokenRelayInterceptor() {
         return template -> {
-            Long userId = UserContext.getUser();
-            if (userId != null) {
-                template.header("user-info", userId.toString());
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication instanceof JwtAuthenticationToken) {
+                JwtAuthenticationToken jwtAuthentication = (JwtAuthenticationToken) authentication;
+                template.header(HttpHeaders.AUTHORIZATION,
+                        "Bearer " + jwtAuthentication.getToken().getTokenValue());
             }
         };
     }

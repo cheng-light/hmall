@@ -6,7 +6,7 @@ import com.hmall.trade.domain.po.Order;
 
 public interface IOrderService extends IService<Order> {
 
-    Long createOrder(OrderFormDTO orderFormDTO);
+    Long createOrder(OrderFormDTO orderFormDTO, Long userId);
 
     boolean markOrderPaySuccess(Long orderId);
 

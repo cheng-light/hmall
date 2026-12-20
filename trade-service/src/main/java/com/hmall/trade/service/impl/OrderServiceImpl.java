@@ -7,7 +7,6 @@ import com.hmall.api.dto.ItemDTO;
 import com.hmall.api.dto.OrderDetailDTO;
 import com.hmall.common.domain.mq.MultiDelayMessage;
 import com.hmall.common.exception.BadRequestException;
-import com.hmall.common.utils.UserContext;
 import com.hmall.trade.domain.dto.OrderFormDTO;
 import com.hmall.trade.domain.po.Order;
 import com.hmall.trade.domain.po.OrderDetail;
@@ -47,7 +46,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     @Override
     @GlobalTransactional
     @Transactional
-    public Long createOrder(OrderFormDTO orderFormDTO) {
+    public Long createOrder(OrderFormDTO orderFormDTO, Long userId) {
         // 1.订单数据
         Order order = new Order();
         List<OrderDetailDTO> detailDTOS = orderFormDTO.getDetails();
@@ -65,7 +64,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         order.setTotalFee(total);
         order.setPaymentType(orderFormDTO.getPaymentType());
-        order.setUserId(UserContext.getUser());
+        order.setUserId(userId);
         order.setStatus(1);
         save(order);
 

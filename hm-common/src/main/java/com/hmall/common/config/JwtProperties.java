@@ -13,4 +13,9 @@ public class JwtProperties {
     private String password;
     private String alias;
     private Duration tokenTTL = Duration.ofMinutes(10);
+
+    /**
+     * 刷新令牌有效期
+     */
+    private Duration refreshTTL = Duration.ofDays(7);
 }

@@ -12,6 +12,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @Api(tags = "支付相关接口")
@@ -24,11 +26,12 @@ public class PayController {
 
     @ApiOperation("生成支付单")
     @PostMapping
-    public String applyPayOrder(@RequestBody PayApplyDTO applyDTO) {
+    public String applyPayOrder(@RequestBody PayApplyDTO applyDTO,
+                                @AuthenticationPrincipal Jwt jwt) {
         if (!PayType.BALANCE.equalsValue(applyDTO.getPayType())) {
             throw new BizIllegalException("抱歉，目前只支持余额支付");
         }
-        return payOrderService.applyPayOrder(applyDTO);
+        return payOrderService.applyPayOrder(applyDTO, Long.valueOf(jwt.getSubject()));
     }
 
     @ApiOperation("尝试基于用户余额支付")

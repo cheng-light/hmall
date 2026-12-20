@@ -7,7 +7,7 @@ import com.hmall.pay.domain.po.PayOrder;
 
 public interface IPayOrderService extends IService<PayOrder> {
 
-    String applyPayOrder(PayApplyDTO applyDTO);
+    String applyPayOrder(PayApplyDTO applyDTO, Long userId);
 
     void tryPayOrderByBalance(PayOrderFormDTO payOrderFormDTO);
 

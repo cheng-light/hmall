@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmall.api.client.UserClient;
 import com.hmall.common.exception.BizIllegalException;
 import com.hmall.common.utils.BeanUtils;
-import com.hmall.common.utils.UserContext;
 import com.hmall.pay.domain.dto.PayApplyDTO;
 import com.hmall.pay.domain.dto.PayOrderFormDTO;
 import com.hmall.pay.domain.po.PayOrder;
@@ -33,8 +32,8 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
     private final PaySuccessMessageSender paySuccessMessageSender;
 
     @Override
-    public String applyPayOrder(PayApplyDTO applyDTO) {
-        PayOrder payOrder = checkIdempotent(applyDTO);
+    public String applyPayOrder(PayApplyDTO applyDTO, Long userId) {
+        PayOrder payOrder = checkIdempotent(applyDTO, userId);
         return payOrder.getId().toString();
     }
 
@@ -75,10 +74,10 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
                 .update();
     }
 
-    private PayOrder checkIdempotent(PayApplyDTO applyDTO) {
+    private PayOrder checkIdempotent(PayApplyDTO applyDTO, Long userId) {
         PayOrder oldOrder = queryByBizOrderNo(applyDTO.getBizOrderNo());
         if (oldOrder == null) {
-            PayOrder payOrder = buildPayOrder(applyDTO);
+            PayOrder payOrder = buildPayOrder(applyDTO, userId);
             payOrder.setPayOrderNo(IdWorker.getId());
             save(payOrder);
             return payOrder;
@@ -90,7 +89,7 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
             throw new BizIllegalException("订单已关闭");
         }
         if (!StringUtils.equals(oldOrder.getPayChannelCode(), applyDTO.getPayChannelCode())) {
-            PayOrder payOrder = buildPayOrder(applyDTO);
+            PayOrder payOrder = buildPayOrder(applyDTO, userId);
             payOrder.setId(oldOrder.getId());
             payOrder.setQrCodeUrl("");
             updateById(payOrder);
@@ -100,11 +99,11 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
         return oldOrder;
     }
 
-    private PayOrder buildPayOrder(PayApplyDTO payApplyDTO) {
+    private PayOrder buildPayOrder(PayApplyDTO payApplyDTO, Long userId) {
         PayOrder payOrder = BeanUtils.toBean(payApplyDTO, PayOrder.class);
         payOrder.setPayOverTime(LocalDateTime.now().plusMinutes(120L));
         payOrder.setStatus(PayStatus.WAIT_BUYER_PAY.getValue());
-        payOrder.setBizUserId(UserContext.getUser());
+        payOrder.setBizUserId(userId);
         return payOrder;
     }
 

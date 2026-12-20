@@ -9,6 +9,8 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -23,8 +25,9 @@ public class CartController {
 
     @ApiOperation("添加商品到购物车")
     @PostMapping
-    public void addItem2Cart(@Valid @RequestBody CartFormDTO cartFormDTO) {
-        cartService.addItem2Cart(cartFormDTO);
+    public void addItem2Cart(@Valid @RequestBody CartFormDTO cartFormDTO,
+                             @AuthenticationPrincipal Jwt jwt) {
+        cartService.addItem2Cart(cartFormDTO, Long.valueOf(jwt.getSubject()));
     }
 
     @ApiOperation("更新购物车数据")
@@ -41,14 +44,15 @@ public class CartController {
 
     @ApiOperation("查询购物车列表")
     @GetMapping
-    public List<CartVO> queryMyCarts() {
-        return cartService.queryMyCarts();
+    public List<CartVO> queryMyCarts(@AuthenticationPrincipal Jwt jwt) {
+        return cartService.queryMyCarts(Long.valueOf(jwt.getSubject()));
     }
 
     @ApiOperation("批量删除购物车中商品")
     @ApiImplicitParam(name = "ids", value = "购物车条目id集合")
     @DeleteMapping
-    public void deleteCartItemByIds(@RequestParam("ids") List<Long> ids) {
-        cartService.removeByItemIds(ids);
+    public void deleteCartItemByIds(@RequestParam("ids") List<Long> ids,
+                                    @AuthenticationPrincipal Jwt jwt) {
+        cartService.removeByItemIds(ids, Long.valueOf(jwt.getSubject()));
     }
 }

@@ -10,9 +10,9 @@ import java.util.List;
 
 public interface ICartService extends IService<Cart> {
 
-    void addItem2Cart(CartFormDTO cartFormDTO);
+    void addItem2Cart(CartFormDTO cartFormDTO, Long userId);
 
-    List<CartVO> queryMyCarts();
+    List<CartVO> queryMyCarts(Long userId);
 
-    void removeByItemIds(Collection<Long> itemIds);
+    void removeByItemIds(Collection<Long> itemIds, Long userId);
 }

@@ -17,7 +17,6 @@
         <module>trade-service</module>
         <module>user-service</module>
         <module>pay-service</module>
-        <module>hm-service</module>
     </modules>
 
     <parent>

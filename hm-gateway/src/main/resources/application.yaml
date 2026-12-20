@@ -35,17 +35,11 @@ spring:
           uri: lb://pay-service
           predicates:
             - Path=/pay-orders/**
-        # 兜底：尚未拆分的接口仍走单体服务，保证可随时回滚
-        - id: hm-service-fallback
-          uri: ${hm.fallback.url:http://localhost:8089}
-          predicates:
-            - Path=/**
 hm:
-  fallback:
-    url: http://localhost:8089
   auth:
     excludePaths:
       - /users/login
+      - /users/refresh
       - /items/**
       - /search/**
       - /hi
