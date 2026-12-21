@@ -4,31 +4,95 @@ axios.defaults.timeout = 2000;
 // request拦截器
 axios.interceptors.request.use(
   config => {
-    config.headers['authorization'] = sessionStorage.getItem("token")
+    const token = sessionStorage.getItem("token")
+    if (token) {
+      config.headers['authorization'] = 'Bearer ' + token
+    }
     return config
   }
 )
+
+// 不带拦截器的原始实例：用于刷新/注销，避免带上过期 Authorization 或触发 401 递归
+const rawAxios = axios.create({
+  baseURL: "/api",
+  timeout: 5000
+});
+
+function clearSession() {
+  sessionStorage.removeItem("user-info")
+  sessionStorage.removeItem("token")
+}
+
+// single-flight：并发 401 时共享同一次刷新请求（refresh token 一次一换）
+let refreshPromise = null;
+function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = rawAxios.post("/users/refresh")
+      .then(resp => {
+        const data = resp && resp.data ? resp.data : {};
+        if (!data.token) {
+          throw new Error("刷新令牌失败");
+        }
+        const { token, ...rest } = data;
+        const oldUser = util.store.get("user-info") || {};
+        sessionStorage.setItem("token", token);
+        util.store.set("user-info", Object.assign({}, oldUser, rest));
+        return token;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 // 响应拦截器
 axios.interceptors.response.use(
   response => response.data,
   err => {
-    if (err.response.status === 401) {
-      // 认证失败，需要重新登录
-	  sessionStorage.removeItem("user-info")
-      sessionStorage.removeItem("token")
+    const cfg = err.config || {};
+    const status = err.response ? err.response.status : 0;
+    const url = cfg.url || "";
+    const skipAutoRefresh = url.indexOf("/users/refresh") >= 0 || url.indexOf("/users/login") >= 0;
+
+    // access token 过期：静默刷新一次并重放原请求
+    if (status === 401 && !cfg.__retried && !skipAutoRefresh) {
+      cfg.__retried = true;
+      return refreshAccessToken()
+        .then(token => {
+          cfg.headers = cfg.headers || {};
+          cfg.headers['authorization'] = 'Bearer ' + token;
+          return axios(cfg);
+        })
+        .catch(() => {
+          clearSession();
+          location.href = "/login.html";
+          return Promise.reject(err);
+        });
+    }
+
+    // 认证失败且无法自动恢复，需要重新登录
+    if (status === 401 && !skipAutoRefresh) {
+      clearSession();
       location.href = "/login.html";
     }
-    return Promise.reject(err)
+    return Promise.reject(err);
   }
 )
+
 const util = {
   isLogin(){
     return !!sessionStorage.getItem("user-info");
   },
   logout(){
-    sessionStorage.removeItem("user-info")
-    sessionStorage.removeItem("token")
-    location.reload();
+    const token = sessionStorage.getItem("token");
+    const headers = token ? { authorization: 'Bearer ' + token } : {};
+    rawAxios.post("/users/logout", null, { headers })
+      .catch(() => {})
+      .then(() => {
+        clearSession();
+        location.reload();
+      });
   },
   getUrlParam(name) {
     let reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
@@ -39,11 +103,11 @@ const util = {
     return "";
   },
   formatPrice(val) {
+    // 价格转为整数
     if (typeof val === 'string') {
       if (isNaN(val)) {
         return null;
       }
-      // 价格转为整数
       const index = val.lastIndexOf(".");
       let p = "";
       if (index < 0) {

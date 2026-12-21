@@ -105,7 +105,8 @@
     methods: {
       login() {
         axios.post("/users/login", this.form)
-          .then(({token, ... user}) => {
+          .then(({token, refreshToken, ... user}) => {
+            // refreshToken 已改为 HttpOnly Cookie 下发，响应体不再包含
             sessionStorage.setItem("token", token)
             util.store.set("user-info", user)
             const url = util.store.get("return-url");
